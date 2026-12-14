@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="classic">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Noël &amp; Pine — Design Showcase &amp; The History of Christmas</title>
+  <meta name="description" content="An interactive, richly animated editorial design showcase exploring the centuries-long history, traditions, and visual craft of Christmas in white, crimson red, and evergreen." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Scroll Progress Ribbon -->
+  <div class="scroll-ribbon" aria-hidden="true">
+    <div class="scroll-ribbon__fill" id="scrollProgress"></div>
+  </div>
+
+  <!-- Interactive Multi-Layer Snowfall Canvas -->
+  <canvas id="snowCanvas" class="snow-canvas" aria-hidden="true"></canvas>
+
+  <!-- Cursor Festive Sparkle Layer -->
+  <canvas id="sparkleCanvas" class="sparkle-canvas" aria-hidden="true"></canvas>
+
+  <!-- Twinkling Fairy Lights Strand -->
+  <div class="garland-lights" aria-hidden="true" id="garlandLights"></div>
+
+  <!-- Sticky Glass Navigation -->
+  <header class="site-header" id="siteHeader">
+    <div class="container header-inner">
+      <a href="#hero" class="brand" aria-label="Noël and Pine Home">
+        <span class="brand__emblem" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none">
+            <path d="M16 2L19.5 11.5L29 12L21.5 18L24 27.5L16 22L8 27.5L10.5 18L3 12L12.5 11.5L16 2Z" fill="currentColor" opacity="0.16"/>
+            <path d="M16 3L19 11.5L28 12L21 17.5L23.5 26.5L16 21.5L8.5 26.5L11 17.5L4 12L13 11.5L16 3Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+            <circle cx="16" cy="15.5" r="2.6" fill="#B91C2E"/>
+          </svg>
+        </span>
+        <span class="brand__text">
+          <span class="brand__title">Noël &amp; Pine</span>
+          <span class="brand__subtitle">Design &amp; Heritage Showcase</span>
+        </span>
+      </a>
+
+      <nav class="main-nav" aria-label="Primary Navigation">
+        <a href="#santa" class="nav-link">Santa &amp; Sleigh</a>
+        <a href="#history" class="nav-link">History</a>
+        <a href="#symbols" class="nav-link">Traditions</a>
+        <a href="#design-system" class="nav-link">Design System</a>
+        <a href="#wish-sky" class="nav-link">Wish Sky</a>
+      </nav>
+
+      <div class="header-actions">
+        <button class="pill-btn pill-btn--santa" id="summonSantaBtn" type="button" title="Summon Santa Claus flyby across the sky">
+          <span aria-hidden="true">&#127877;</span>
+          <span class="pill-btn__label">Fly Santa</span>
+        </button>
+        <button class="pill-btn pill-btn--icon" id="soundToggle" type="button" aria-pressed="false" title="Toggle festive celesta chime">
+          <span class="icon-bell" aria-hidden="true">♪</span>
+          <span class="pill-btn__label">Chimes</span>
+        </button>
+        <button class="pill-btn pill-btn--primary" id="themeCycleBtn" type="button" title="Switch showcase theme">
+          <span class="theme-dot"></span>
+          <span id="themeLabel">Crimson &amp; Snow</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hanging Swaying Christmas Baubles -->
+  <div class="hanging-ornaments" aria-hidden="true">
+    <button class="bauble-pendulum bauble-pendulum--1" type="button" tabindex="-1" data-bauble-note="523.25">
+      <span class="bauble-thread"></span>
+      <span class="bauble-cap"></span>
+      <span class="bauble-sphere bauble-sphere--gold"></span>
+    </button>
+    <button class="bauble-pendulum bauble-pendulum--2" type="button" tabindex="-1" data-bauble-note="659.25">
+      <span class="bauble-thread"></span>
+      <span class="bauble-cap"></span>
+      <span class="bauble-sphere bauble-sphere--green"></span>
+    </button>
+    <button class="bauble-pendulum bauble-pendulum--3" type="button" tabindex="-1" data-bauble-note="783.99">
+      <span class="bauble-thread"></span>
+      <span class="bauble-cap"></span>
+      <span class="bauble-sphere bauble-sphere--white"></span>
+    </button>
+    <button class="bauble-pendulum bauble-pendulum--4" type="button" tabindex="-1" data-bauble-note="1046.5">
+      <span class="bauble-thread"></span>
+      <span class="bauble-cap"></span>
+      <span class="bauble-sphere bauble-sphere--crimson"></span>
+    </button>
+  </div>
+
+  <!-- Live Flying Santa Claus & Sleigh Overlay -->
+  <div class="santa-flyby" id="santaFlyby" aria-hidden="true">
+    <div class="santa-flyby__carrier" id="santaFlybyCarrier">
+      <svg class="santa-sleigh-svg" viewBox="0 0 460 155" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="rudolphGlowFly" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#FF4D5E" stop-opacity="1"/>
+            <stop offset="45%" stop-color="#E63946" stop-opacity="0.55"/>
+            <stop offset="100%" stop-color="#E63946" stop-opacity="0"/>
+          </radialGradient>
+          <linearGradient id="goldRunnerFly" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#F4C96B"/>
+            <stop offset="50%" stop-color="#FFF2C2"/>
+            <stop offset="100%" stop-color="#D4A853"/>
+          </linearGradient>
+        </defs>
+        <!-- Magic Stardust Ribbon -->
+        <path class="sleigh-trail-path" d="M8 118 Q65 104 125 112" stroke="url(#goldRunnerFly)" stroke-width="2.5" stroke-dasharray="5 6" stroke-linecap="round" opacity="0.8"/>
+        <!-- Reins -->
+        <path d="M138 78 Q215 95 275 76" stroke="#F4C96B" stroke-width="1.6" fill="none" opacity="0.88"/>
+        <path d="M138 82 Q255 102 365 72" stroke="#F4C96B" stroke-width="1.5" fill="none" opacity="0.88"/>
+        <!-- Sleigh Group -->
+        <g class="sleigh-body">
+          <!-- Gift Sack & Presents -->
+          <ellipse cx="64" cy="70" rx="22" ry="18" fill="#1B5E45"/>
+          <rect x="44" y="64" width="16" height="15" rx="2" fill="#FFFFFF"/>
+          <path d="M52 64 V79 M44 71 H60" stroke="#B91C2E" stroke-width="2.2"/>
+          <rect x="65" y="57" width="14" height="14" rx="2" fill="#F4C96B"/>
+          <path d="M72 57 V71 M65 64 H79" stroke="#0F3D2E" stroke-width="2"/>
+          <!-- Santa Claus -->
+          <g class="santa-character">
+            <!-- Coat torso -->
+            <path d="M86 64 C84 48, 108 46, 114 66 L116 88 L84 88 Z" fill="#B91C2E"/>
+            <rect x="84" y="75" width="32" height="5" fill="#1D1D1F"/>
+            <rect x="97" y="74" width="7" height="7" rx="1" fill="#F4C96B"/>
+            <!-- Waving Arm -->
+            <path class="santa-wave-arm" d="M111 62 Q128 50 135 40" stroke="#B91C2E" stroke-width="7" stroke-linecap="round"/>
+            <circle cx="136" cy="39" r="4.5" fill="#FFFFFF"/>
+            <!-- Head & Beard -->
+            <circle cx="101" cy="46" r="10" fill="#FFD9C4"/>
+            <circle cx="106" cy="44" r="1.4" fill="#1D1D1F"/>
+            <circle cx="108" cy="47" r="2.2" fill="#F27D86" opacity="0.7"/>
+            <path class="santa-beard" d="M92 49 C92 63, 112 63, 111 49 C106 53, 97 53, 92 49 Z" fill="#FFFFFF"/>
+            <!-- Santa Hat -->
+            <path d="M90 42 C91 28, 106 24, 115 34 L109 41 Z" fill="#B91C2E"/>
+            <rect x="89" y="39" width="22" height="5.5" rx="3" fill="#FFFFFF"/>
+            <circle class="santa-pom" cx="116" cy="34" r="4" fill="#FFFFFF"/>
+          </g>
+          <!-- Sleigh Shell -->
+          <path d="M36 74 C42 98, 52 110, 82 112 L134 112 C152 112, 162 96, 158 80 C148 84, 138 92, 126 92 L78 92 C62 92, 50 76, 36 74 Z" fill="#991324" stroke="#F4C96B" stroke-width="2.2"/>
+          <path d="M40 78 C54 84, 65 95, 82 95 L128 95 C140 95, 149 88, 156 84" stroke="#FFFFFF" stroke-width="2" opacity="0.6" fill="none"/>
+          <!-- Runners -->
+          <path d="M52 112 L48 125 M126 112 L130 125" stroke="#D4A853" stroke-width="3"/>
+          <path d="M28 125 L154 125 C168 125, 174 114, 168 106" stroke="url(#goldRunnerFly)" stroke-width="4" stroke-linecap="round" fill="none"/>
+        </g>
+        <!-- Back Reindeer -->
+        <g class="reindeer reindeer--back" transform="translate(215, 42) scale(0.88)">
+          <path d="M24 38 Q42 32 58 38 L66 22 Q72 18 78 22 L74 30 L62 46 Q46 52 24 46 Z" fill="#7A4B2A"/>
+          <path class="leg-back" d="M26 44 L16 62" stroke="#633A1E" stroke-width="4" stroke-linecap="round"/>
+          <path class="leg-front" d="M58 44 L72 60" stroke="#633A1E" stroke-width="4" stroke-linecap="round"/>
+          <path d="M68 20 L65 6 M67 12 L73 9 M71 19 L77 7" stroke="#E5BA64" stroke-width="2" stroke-linecap="round"/>
+          <path d="M60 35 L68 39" stroke="#B91C2E" stroke-width="3.5" stroke-linecap="round"/>
+        </g>
+        <!-- Mid Reindeer -->
+        <g class="reindeer reindeer--mid" transform="translate(278, 52) scale(0.94)">
+          <path d="M24 38 Q42 32 58 38 L66 22 Q72 18 78 22 L74 30 L62 46 Q46 52 24 46 Z" fill="#8C5835"/>
+          <path class="leg-back" d="M26 44 L14 63" stroke="#6E4223" stroke-width="4.2" stroke-linecap="round"/>
+          <path class="leg-front" d="M58 44 L74 59" stroke="#6E4223" stroke-width="4.2" stroke-linecap="round"/>
+          <path d="M68 20 L64 5 M66 12 L73 8 M71 19 L79 6" stroke="#F4C96B" stroke-width="2.1" stroke-linecap="round"/>
+          <path d="M60 35 L68 39" stroke="#1B5E45" stroke-width="3.8" stroke-linecap="round"/>
+        </g>
+        <!-- Lead Reindeer: Rudolph -->
+        <g class="reindeer reindeer--rudolph" transform="translate(345, 36)">
+          <path d="M24 38 Q44 31 62 38 L70 20 Q77 16 84 21 L80 30 L66 47 Q48 53 24 47 Z" fill="#9E653E"/>
+          <path class="leg-back" d="M26 45 L12 65" stroke="#7A4B2A" stroke-width="4.4" stroke-linecap="round"/>
+          <path class="leg-front" d="M60 45 L78 60" stroke="#7A4B2A" stroke-width="4.4" stroke-linecap="round"/>
+          <path d="M72 18 L68 2 M70 10 L77 6 M75 18 L84 4" stroke="#F4C96B" stroke-width="2.2" stroke-linecap="round"/>
+          <!-- Red Harness & Gold Bell -->
+          <path d="M62 34 L71 39" stroke="#B91C2E" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="71" cy="41" r="2.8" fill="#F4C96B"/>
+          <!-- Glowing Red Nose -->
+          <circle class="rudolph-halo" cx="85" cy="23" r="13" fill="url(#rudolphGlowFly)"/>
+          <circle class="rudolph-nose" cx="85" cy="23" r="3.6" fill="#FF3B4E"/>
+        </g>
+      </svg>
+    </div>
+  </div>
+
+  <main>
+    <!-- HERO SECTION -->
+    <section class="hero section" id="hero">
+      <div class="hero-backdrop-rings" aria-hidden="true">
+        <div class="ring ring--outer"></div>
+        <div class="ring ring--inner"></div>
+      </div>
+
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <div class="eyebrow reveal-up" style="--delay: 0.05s">
+            <span class="eyebrow__dot"></span>
+            <span>Winter Editorial Showcase &bull; Est. Solstice to Present</span>
+          </div>
+
+          <h1 class="hero-title reveal-up" style="--delay: 0.15s">
+            The Timeless Art &amp;
+            <span class="text-gradient-crimson">History</span> of
+            <span class="italic-pine">Christmas</span>
+          </h1>
+
+          <p class="hero-lead reveal-up" style="--delay: 0.25s">
+            From ancient Nordic winter hearths and Roman candlelit feasts to Victorian parlor evergreens—explore how centuries of myth, light, and generosity shaped the season's iconic palette of <strong>snow white</strong>, <strong>holly red</strong>, and <strong>evergreen pine</strong>.
+          </p>
+
+          <div class="hero-cta reveal-up" style="--delay: 0.35s">
+            <a href="#santa" class="btn btn--crimson">
+              <span>See Santa &amp; His Sleigh</span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+            </a>
+            <button type="button" class="btn btn--pine-outline" id="heroFlySantaBtn">
+              <span>Launch Sky Flyby &#10022;</span>
+            </button>
+          </div>
+
+          <!-- Live Animated Christmas Countdown -->
+          <div class="countdown-card reveal-up" style="--delay: 0.45s" aria-label="Countdown to Christmas Day">
+            <div class="countdown-card__header">
+              <span class="pulse-beacon" aria-hidden="true"></span>
+              <span class="mono-label" id="countdownHeading">COUNTDOWN TO CHRISTMAS DAY</span>
+            </div>
+            <div class="countdown-grid" id="countdownGrid">
+              <div class="count-unit">
+                <span class="count-num" id="cdDays">00</span>
+                <span class="count-label">Days</span>
+              </div>
+              <span class="count-sep" aria-hidden="true">:</span>
+              <div class="count-unit">
+                <span class="count-num" id="cdHours">00</span>
+                <span class="count-label">Hours</span>
+              </div>
+              <span class="count-sep" aria-hidden="true">:</span>
+              <div class="count-unit">
+                <span class="count-num" id="cdMins">00</span>
+                <span class="count-label">Mins</span>
+              </div>
+              <span class="count-sep" aria-hidden="true">:</span>
+              <div class="count-unit">
+                <span class="count-num" id="cdSecs">00</span>
+                <span class="count-label">Secs</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Parallax Animated Botanical Wreath Hero Visual -->
+        <div class="hero-visual reveal-scale" style="--delay: 0.2s">
+          <div class="wreath-stage" id="wreathStage">
+            <svg class="wreath-halo" viewBox="0 0 500 500" aria-hidden="true">
+              <defs>
+                <linearGradient id="goldRingGrad" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#D4A853" stop-opacity="0.7" />
+                  <stop offset="50%" stop-color="#B91C2E" stop-opacity="0.4" />
+                  <stop offset="100%" stop-color="#1B5E45" stop-opacity="0.7" />
+                </linearGradient>
+              </defs>
+              <circle cx="250" cy="250" r="228" fill="none" stroke="url(#goldRingGrad)" stroke-width="1.2" stroke-dasharray="6 10" />
+              <circle cx="250" cy="250" r="196" fill="none" stroke="#1B5E45" stroke-opacity="0.18" stroke-width="1" />
+              <!-- Twinkling decorative star nodes -->
+              <g class="halo-stars">
+                <path d="M250 14 L254 24 L264 28 L254 32 L250 42 L246 32 L236 28 L246 24 Z" fill="#D4A853" />
+                <path d="M472 250 L478 253 L472 256 L469 262 L466 256 L460 253 L466 250 L469 244 Z" fill="#B91C2E" />
+                <path d="M31 250 L37 253 L31 256 L28 262 L25 256 L19 253 L25 250 L28 244 Z" fill="#1B5E45" />
+              </g>
+            </svg>
+
+            <div class="wreath-image-wrap" data-parallax="18">
+              <img src="assets/hero-wreath.jpg" alt="Hand-illustrated evergreen wreath with crimson velvet ribbon, holly berries, and champagne gold ornaments" class="wreath-img" />
+            </div>
+
+            <!-- Floating Interactive Ornament Badges -->
+            <div class="floating-badge floating-badge--top" data-parallax="30">
+              <span class="badge-dot badge-dot--green"></span>
+              <span>Evergreen Symbolism &bull; 3000 BCE</span>
+            </div>
+            <div class="floating-badge floating-badge--bottom" data-parallax="26">
+              <span class="badge-dot badge-dot--red"></span>
+              <span>Holly Berry &amp; Velvet Crimson</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Kinetic Marquee Ribbon -->
+      <div class="festive-marquee" aria-hidden="true">
+        <div class="marquee-track">
+          <span>WINTER SOLSTICE</span>
+          <span class="sep">&diams;</span>
+          <span>SATURNALIA</span>
+          <span class="sep">&diams;</span>
+          <span>ST. NICHOLAS OF MYRA</span>
+          <span class="sep">&diams;</span>
+          <span>NORDIC YULE LOG</span>
+          <span class="sep">&diams;</span>
+          <span>VICTORIAN PARLOR TREE</span>
+          <span class="sep">&diams;</span>
+          <span>GLASS BAUBLES OF LAUSCHA</span>
+          <span class="sep">&diams;</span>
+          <span>GLOBAL CANDLELIGHT</span>
+          <span class="sep">&diams;</span>
+          <span>WINTER SOLSTICE</span>
+          <span class="sep">&diams;</span>
+          <span>SATURNALIA</span>
+          <span class="sep">&diams;</span>
+          <span>ST. NICHOLAS OF MYRA</span>
+          <span class="sep">&diams;</span>
+          <span>NORDIC YULE LOG</span>
+          <span class="sep">&diams;</span>
+          <span>VICTORIAN PARLOR TREE</span>
+          <span class="sep">&diams;</span>
+          <span>GLASS BAUBLES OF LAUSCHA</span>
+          <span class="sep">&diams;</span>
+          <span>GLOBAL CANDLELIGHT</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SANTA CLAUS & HIS MAGIC SLEIGH SHOWCASE -->
+    <section class="section santa-section" id="santa">
+      <div class="container">
+        <div class="section-header reveal-up">
+          <span class="section-kicker">Interactive Vehicle &amp; Folklore &bull; Click Stage to Drop Gifts</span>
+          <h2 class="section-title">Santa Claus &amp; <span class="text-gradient-crimson">His Magic Sleigh</span></h2>
+          <p class="section-subtitle">
+            Watch Santa and his nine reindeer soar above snow-dusted evergreen rooftops. Trigger gift drops, supercharge Rudolph’s glowing crimson beacon, or ring the sleigh bells.
+          </p>
+        </div>
+
+        <!-- Interactive Animated Sleigh Stage -->
+        <div class="sleigh-stage reveal-scale" id="sleighStage">
+          <canvas id="sleighStageCanvas" class="sleigh-stage__canvas" aria-hidden="true"></canvas>
+
+          <!-- Twinkling Stars & Aurora -->
+          <div class="sleigh-stage__aurora" aria-hidden="true"></div>
+
+          <!-- Center Animated Santa & Sleigh -->
+          <div class="sleigh-hero-flight" id="sleighHeroFlight">
+            <svg class="santa-sleigh-svg santa-sleigh-svg--stage" viewBox="0 0 460 155" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Animated Santa Claus riding his crimson and gold sleigh pulled by three flying reindeer led by Rudolph">
+              <defs>
+                <radialGradient id="rudolphGlowStage" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#FF4D5E" stop-opacity="1"/>
+                  <stop offset="45%" stop-color="#E63946" stop-opacity="0.6"/>
+                  <stop offset="100%" stop-color="#E63946" stop-opacity="0"/>
+                </radialGradient>
+                <linearGradient id="goldRunnerStage" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#F4C96B"/>
+                  <stop offset="50%" stop-color="#FFF2C2"/>
+                  <stop offset="100%" stop-color="#D4A853"/>
+                </linearGradient>
+              </defs>
+              <!-- Magic Speed Lines -->
+              <g class="speed-streaks">
+                <line x1="0" y1="62" x2="45" y2="62" stroke="#F4C96B" stroke-width="2" stroke-linecap="round" opacity="0.55"/>
+                <line x1="12" y1="84" x2="62" y2="84" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" opacity="0.5"/>
+                <line x1="4" y1="115" x2="86" y2="115" stroke="url(#goldRunnerStage)" stroke-width="2.4" stroke-dasharray="6 6" stroke-linecap="round"/>
+              </g>
+              <!-- Reins -->
+              <path d="M138 78 Q215 95 275 76" stroke="#F4C96B" stroke-width="1.8" fill="none" opacity="0.9"/>
+              <path d="M138 82 Q255 102 365 72" stroke="#F4C96B" stroke-width="1.6" fill="none" opacity="0.9"/>
+              <!-- Sleigh & Santa -->
+              <g class="sleigh-body">
+                <ellipse cx="64" cy="70" rx="22" ry="18" fill="#1B5E45"/>
+                <rect x="44" y="64" width="16" height="15" rx="2" fill="#FFFFFF"/>
+                <path d="M52 64 V79 M44 71 H60" stroke="#B91C2E" stroke-width="2.2"/>
+                <rect x="65" y="57" width="14" height="14" rx="2" fill="#F4C96B"/>
+                <path d="M72 57 V71 M65 64 H79" stroke="#0F3D2E" stroke-width="2"/>
+                <g class="santa-character">
+                  <path d="M86 64 C84 48, 108 46, 114 66 L116 88 L84 88 Z" fill="#B91C2E"/>
+                  <rect x="84" y="75" width="32" height="5" fill="#1D1D1F"/>
+                  <rect x="97" y="74" width="7" height="7" rx="1" fill="#F4C96B"/>
+                  <path class="santa-wave-arm" d="M111 62 Q128 50 135 40" stroke="#B91C2E" stroke-width="7" stroke-linecap="round"/>
+                  <circle cx="136" cy="39" r="4.5" fill="#FFFFFF"/>
+                  <circle cx="101" cy="46" r="10" fill="#FFD9C4"/>
+                  <circle cx="106" cy="44" r="1.4" fill="#1D1D1F"/>
+                  <circle cx="108" cy="47" r="2.2" fill="#F27D86" opacity="0.7"/>
+                  <path class="santa-beard" d="M92 49 C92 63, 112 63, 111 49 C106 53, 97 53, 92 49 Z" fill="#FFFFFF"/>
+                  <path d="M90 42 C91 28, 106 24, 115 34 L109 41 Z" fill="#B91C2E"/>
+                  <rect x="89" y="39" width="22" height="5.5" rx="3" fill="#FFFFFF"/>
+                  <circle class="santa-pom" cx="116" cy="34" r="4" fill="#FFFFFF"/>
+                </g>
+                <path d="M36 74 C42 98, 52 110, 82 112 L134 112 C152 112, 162 96, 158 80 C148 84, 138 92, 126 92 L78 92 C62 92, 50 76, 36 74 Z" fill="#991324" stroke="#F4C96B" stroke-width="2.4"/>
+                <path d="M40 78 C54 84, 65 95, 82 95 L128 95 C140 95, 149 88, 156 84" stroke="#FFFFFF" stroke-width="2.2" opacity="0.7" fill="none"/>
+                <path d="M52 112 L48 125 M126 112 L130 125" stroke="#D4A853" stroke-width="3"/>
+                <path d="M28 125 L154 125 C168 125, 174 114, 168 106" stroke="url(#goldRunnerStage)" stroke-width="4.2" stroke-linecap="round" fill="none"/>
+              </g>
+              <!-- Reindeer Trio -->
+              <g class="reindeer reindeer--back" transform="translate(215, 42) scale(0.88)">
+                <path d="M24 38 Q42 32 58 38 L66 22 Q72 18 78 22 L74 30 L62 46 Q46 52 24 46 Z" fill="#7A4B2A"/>
+                <path class="leg-back" d="M26 44 L16 62" stroke="#633A1E" stroke-width="4" stroke-linecap="round"/>
+                <path class="leg-front" d="M58 44 L72 60" stroke="#633A1E" stroke-width="4" stroke-linecap="round"/>
+                <path d="M68 20 L65 6 M67 12 L73 9 M71 19 L77 7" stroke="#E5BA64" stroke-width="2" stroke-linecap="round"/>
+                <path d="M60 35 L68 39" stroke="#B91C2E" stroke-width="3.5" stroke-linecap="round"/>
+              </g>
+              <g class="reindeer reindeer--mid" transform="translate(278, 52) scale(0.94)">
+                <path d="M24 38 Q42 32 58 38 L66 22 Q72 18 78 22 L74 30 L62 46 Q46 52 24 46 Z" fill="#8C5835"/>
+                <path class="leg-back" d="M26 44 L14 63" stroke="#6E4223" stroke-width="4.2" stroke-linecap="round"/>
+                <path class="leg-front" d="M58 44 L74 59" stroke="#6E4223" stroke-width="4.2" stroke-linecap="round"/>
+                <path d="M68 20 L64 5 M66 12 L73 8 M71 19 L79 6" stroke="#F4C96B" stroke-width="2.1" stroke-linecap="round"/>
+                <path d="M60 35 L68 39" stroke="#1B5E45" stroke-width="3.8" stroke-linecap="round"/>
+              </g>
+              <g class="reindeer reindeer--rudolph" transform="translate(345, 36)">
+                <path d="M24 38 Q44 31 62 38 L70 20 Q77 16 84 21 L80 30 L66 47 Q48 53 24 47 Z" fill="#9E653E"/>
+                <path class="leg-back" d="M26 45 L12 65" stroke="#7A4B2A" stroke-width="4.4" stroke-linecap="round"/>
+                <path class="leg-front" d="M60 45 L78 60" stroke="#7A4B2A" stroke-width="4.4" stroke-linecap="round"/>
+                <path d="M72 18 L68 2 M70 10 L77 6 M75 18 L84 4" stroke="#F4C96B" stroke-width="2.2" stroke-linecap="round"/>
+                <path d="M62 34 L71 39" stroke="#B91C2E" stroke-width="4" stroke-linecap="round"/>
+                <circle cx="71" cy="41" r="2.8" fill="#F4C96B"/>
+                <circle class="rudolph-halo" cx="85" cy="23" r="14" fill="url(#rudolphGlowStage)"/>
+                <circle class="rudolph-nose" cx="85" cy="23" r="3.8" fill="#FF3B4E"/>
+              </g>
+            </svg>
+          </div>
+
+          <!-- Snowy Evergreen Skyline Horizon -->
+          <svg class="sleigh-skyline" viewBox="0 0 1200 130" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M0 130 L0 88 L45 48 L88 88 L120 58 L160 92 L210 42 L256 90 L315 90 L315 62 L365 62 L365 92 L430 45 L475 90 L535 54 L582 92 L645 38 L702 92 L760 66 L785 66 L785 50 L805 50 L805 66 L835 66 L835 92 L900 44 L952 90 L1015 56 L1065 92 L1125 46 L1175 88 L1200 72 L1200 130 Z" fill="#0F3D2E"/>
+            <path d="M0 130 L0 104 Q160 88 320 102 T640 98 T960 104 T1200 96 L1200 130 Z" fill="#FCFBF8" opacity="0.92"/>
+            <!-- Warm glowing cabin windows -->
+            <rect x="330" y="74" width="10" height="10" rx="1.5" fill="#F4C96B"/>
+            <rect x="346" y="74" width="10" height="10" rx="1.5" fill="#F4C96B"/>
+            <rect x="772" y="75" width="11" height="11" rx="1.5" fill="#F4C96B"/>
+            <rect x="812" y="75" width="11" height="11" rx="1.5" fill="#F4C96B"/>
+          </svg>
+
+          <!-- Interactive Sleigh Control Bar -->
+          <div class="sleigh-controls">
+            <button class="sleigh-ctrl-btn sleigh-ctrl-btn--gold" id="dropGiftsBtn" type="button">
+              <span>&#127873; Drop Gifts</span>
+            </button>
+            <button class="sleigh-ctrl-btn" id="boostRudolphBtn" type="button" aria-pressed="false">
+              <span>&#10024; Boost Rudolph</span>
+            </button>
+            <button class="sleigh-ctrl-btn" id="sleighBellsBtn" type="button">
+              <span>&#128276; Ring Sleigh Bells</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Santa & Vehicle Spec Cards -->
+        <div class="santa-specs-grid">
+          <article class="santa-spec-card reveal-up">
+            <span class="spec-badge spec-badge--crimson">The Vehicle</span>
+            <h3>The Crimson &amp; Gold Sleigh</h3>
+            <p>Carved from enchanted North Pole holly wood with gleaming brass-and-gold runners that glide effortlessly across winter clouds and snow-blanketed rooftops.</p>
+            <div class="spec-stat"><span>Propulsion:</span> <strong>9 Flying Reindeer &amp; Stardust</strong></div>
+          </article>
+
+          <article class="santa-spec-card reveal-up" style="--delay: 0.08s">
+            <span class="spec-badge spec-badge--green">Lead Navigator</span>
+            <h3>Rudolph’s Crimson Beacon</h3>
+            <p>Added to Santa’s team in 1939, Rudolph leads Dasher, Dancer, Prancer, Vixen, Comet, Cupid, Donner, and Blitzen—cutting through winter blizzards with his glowing red nose.</p>
+            <div class="spec-stat"><span>Visibility:</span> <strong>All-Weather Solstice Glow</strong></div>
+          </article>
+
+          <article class="santa-spec-card reveal-up" style="--delay: 0.16s">
+            <span class="spec-badge spec-badge--gold">The Legend</span>
+            <h3>From Myra to the North Pole</h3>
+            <p>Rooted in 4th-century Bishop Nicholas of Myra, popularized by Clement Clarke Moore’s 1823 poem <em>"A Visit from St. Nicholas"</em>, and dressed in iconic crimson and snow white.</p>
+            <div class="spec-stat"><span>Gifts Dropped Tonight:</span> <strong id="giftsDroppedCount">24</strong></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- CHAPTER 1: INTERACTIVE HISTORY OF CHRISTMAS -->
+    <section class="section history-section" id="history">
+      <div class="container">
+        <div class="section-header reveal-up">
+          <span class="section-kicker">Chronicle &bull; Five Millennia of Winter Light</span>
+          <h2 class="section-title">The Living History of <span class="text-gradient-pine">Christmas</span></h2>
+          <p class="section-subtitle">
+            Every ribbon, candle, and evergreen bough carries echoes of ancient civilizations. Select an era below or scroll through the illuminated timeline to trace how winter traditions evolved.
+          </p>
+        </div>
+
+        <!-- Interactive Era Filter Bar -->
+        <div class="era-tabs reveal-up" role="tablist" aria-label="Historical Eras of Christmas">
+          <button class="era-tab is-active" data-era="all" role="tab" aria-selected="true" type="button">All Eras (6)</button>
+          <button class="era-tab" data-era="ancient" role="tab" aria-selected="false" type="button">Ancient Solstice</button>
+          <button class="era-tab" data-era="rome" role="tab" aria-selected="false" type="button">Roman &amp; Early AD</button>
+          <button class="era-tab" data-era="yule" role="tab" aria-selected="false" type="button">Norse Yule</button>
+          <button class="era-tab" data-era="victorian" role="tab" aria-selected="false" type="button">Victorian Revival</button>
+          <button class="era-tab" data-era="modern" role="tab" aria-selected="false" type="button">Modern Era</button>
+        </div>
+
+        <!-- Featured Illustrated Historical Chapters -->
+        <div class="featured-history-grid">
+          <article class="story-feature reveal-up" data-era-group="ancient yule">
+            <div class="story-feature__media">
+              <img src="assets/solstice-yule.jpg" alt="Snow-covered Nordic pine forest around a glowing stone Yule hearth under starlight" loading="lazy" />
+              <span class="era-stamp">c. 3000 BCE &ndash; 1000 CE</span>
+            </div>
+            <div class="story-feature__body">
+              <span class="story-tag story-tag--green">Solstice &amp; Norse Yule</span>
+              <h3>Fire Against the Longest Night</h3>
+              <p>
+                Long before December 25th, Neolithic Europeans gathered at monuments like Stonehenge and Newgrange to mark the Winter Solstice—celebrating the sun's return. In Scandinavia, Norse families burned a massive <strong>Yule log</strong> for twelve days, believing each spark promised new harvests in the spring, while bringing evergreen fir boughs indoors as emblems of life conquering winter frost.
+              </p>
+              <div class="story-meta">
+                <span><strong>Key Legacy:</strong> Evergreen boughs, the 12-day feast, Yule log embers</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="story-feature story-feature--reverse reveal-up" data-era-group="victorian">
+            <div class="story-feature__media">
+              <img src="assets/victorian-revival.jpg" alt="1840s Victorian parlor featuring a candlelit evergreen tree with crimson bows and wrapped gifts" loading="lazy" />
+              <span class="era-stamp">1840s &ndash; 1880s</span>
+            </div>
+            <div class="story-feature__body">
+              <span class="story-tag story-tag--crimson">The Victorian Invention</span>
+              <h3>When Christmas Became a Family Art</h3>
+              <p>
+                In 1848, the <em>Illustrated London News</em> published a drawing of Queen Victoria and Prince Albert gathered around a candlelit Christmas tree at Windsor Castle. Overnight, the German <em>Tannenbaum</em> swept Britain and America. Paired with Charles Dickens' <em>A Christmas Carol</em> (1843) and Sir Henry Cole's first printed Christmas card, the holiday transformed into a celebration of warmth, charity, and crimson-and-pine visual design.
+              </p>
+              <div class="story-meta">
+                <span><strong>Key Legacy:</strong> Decorated parlor trees, holiday cards, carol revival</span>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <!-- Interactive Vertical Animated Timeline -->
+        <div class="timeline-wrapper">
+          <div class="timeline-spine" aria-hidden="true">
+            <div class="timeline-spine__progress" id="timelineSpineProgress"></div>
+          </div>
+
+          <div class="timeline-items" id="timelineItems">
+            <!-- Era 1 -->
+            <article class="timeline-card reveal-up" data-era-group="ancient">
+              <div class="timeline-node" aria-hidden="true"><span>I</span></div>
+              <div class="timeline-card__inner">
+                <div class="timeline-card__top">
+                  <span class="mono-date">c. 3000 BCE</span>
+                  <span class="badge-pill badge-pill--pine">Prehistoric Europe</span>
+                </div>
+                <h3>The Winter Solstice &amp; Sacred Evergreens</h3>
+                <p>Ancient communities celebrated the shortest day of the year by decorating doorways with pine, ivy, and mistletoe—plants that miraculously stayed emerald green through snow and ice.</p>
+                <button class="text-action open-era-detail" type="button" data-detail="solstice">Read cultural notes &rarr;</button>
+              </div>
+            </article>
+
+            <!-- Era 2 -->
+            <article class="timeline-card reveal-up" data-era-group="rome">
+              <div class="timeline-node timeline-node--red" aria-hidden="true"><span>II</span></div>
+              <div class="timeline-card__inner">
+                <div class="timeline-card__top">
+                  <span class="mono-date">133 BCE &ndash; 336 CE</span>
+                  <span class="badge-pill badge-pill--crimson">Ancient Rome</span>
+                </div>
+                <h3>Saturnalia, Kalends &amp; The First Dec 25 Feast</h3>
+                <p>During Saturnalia (Dec 17–23), Romans lit beeswax candles, exchanged small clay figurines (<em>sigillaria</em>), and reversed social roles in joyous banquets. By 336 CE, the Roman calendar recorded the first Christian Feast of the Nativity on December 25th.</p>
+                <button class="text-action open-era-detail" type="button" data-detail="rome">Read cultural notes &rarr;</button>
+              </div>
+            </article>
+
+            <!-- Era 3 -->
+            <article class="timeline-card reveal-up" data-era-group="rome">
+              <div class="timeline-node" aria-hidden="true"><span>III</span></div>
+              <div class="timeline-card__inner">
+                <div class="timeline-card__top">
+                  <span class="mono-date">c. 270 &ndash; 343 CE</span>
+                  <span class="badge-pill badge-pill--gold">Myra, Anatolia</span>
+                </div>
+                <h3>Saint Nicholas &amp; Secret Gift-Giving</h3>
+                <p>Bishop Nicholas of Myra became legendary for dropping pouches of gold coins down chimneys or through windows at night to save families from poverty—giving birth to stockings hung by the hearth and the Dutch <em>Sinterklaas</em>.</p>
+                <button class="text-action open-era-detail" type="button" data-detail="nicholas">Read cultural notes &rarr;</button>
+              </div>
+            </article>
+
+            <!-- Era 4 -->
+            <article class="timeline-card reveal-up" data-era-group="yule">
+              <div class="timeline-node timeline-node--red" aria-hidden="true"><span>IV</span></div>
+              <div class="timeline-card__inner">
+                <div class="timeline-card__top">
+                  <span class="mono-date">9th &ndash; 16th Century</span>
+                  <span class="badge-pill badge-pill--pine">Northern &amp; Medieval Europe</span>
+                </div>
+                <h3>Yule, Wassailing &amp; The Paradise Tree</h3>
+                <p>Medieval guilds staged winter mystery plays featuring a "Paradise Tree" hung with red apples. Meanwhile, 16th-century German Lutherans in Strasbourg began bringing illuminated fir trees into their homes, sparking the modern Christmas tree tradition.</p>
+                <button class="text-action open-era-detail" type="button" data-detail="medieval">Read cultural notes &rarr;</button>
+              </div>
+            </article>
+
+            <!-- Era 5 -->
+            <article class="timeline-card reveal-up" data-era-group="victorian">
+              <div class="timeline-node" aria-hidden="true"><span>V</span></div>
+              <div class="timeline-card__inner">
+                <div class="timeline-card__top">
+                  <span class="mono-date">1843 &ndash; 1882</span>
+                  <span class="badge-pill badge-pill--crimson">Victorian Era</span>
+                </div>
+                <h3>Glass Baubles, Carols &amp; Electric Wonder</h3>
+                <p>In 1847, glassblowers in Lauscha, Germany crafted hollow silvered glass ornaments. Then in 1882, Edward Hibberd Johnson—Thomas Edison's colleague—wired the first hand-painted red, white, and blue electric bulbs around his New York tree.</p>
+                <button class="text-action open-era-detail" type="button" data-detail="victorian">Read cultural notes &rarr;</button>
+              </div>
+            </article>
+
+            <!-- Era 6 -->
+            <article class="timeline-card reveal-up" data-era-group="modern">
+              <div class="timeline-node timeline-node--red" aria-hidden="true"><span>VI</span></div>
+              <div class="timeline-card__inner">
+                <div class="timeline-card__top">
+                  <span class="mono-date">1931 &ndash; Today</span>
+                  <span class="badge-pill badge-pill--gold">Global Tapestry</span>
+                </div>
+                <h3>Crimson Icons &amp; Worldwide Celebrations</h3>
+                <p>Haddon Sundblom's 1931 paintings cemented Santa's rosy cheeks and crimson-and-white velvet coat. Today, Christmas blends centuries of heritage across continents—from luminous star lanterns in Manila and Kerala to Nordic <em>Julbord</em> feasts and midnight beach carols in Sydney.</p>
+                <button class="text-action open-era-detail" type="button" data-detail="modern">Read cultural notes &rarr;</button>
+              </div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CHAPTER 2: INTERACTIVE 3D TRADITIONS & ORNAMENT SHOWCASE -->
+    <section class="section symbols-section" id="symbols">
+      <div class="container">
+        <div class="section-header reveal-up">
+          <span class="section-kicker">Interactive Gallery &bull; Move Cursor to Tilt</span>
+          <h2 class="section-title">Icons in <span class="text-gradient-crimson">Red, White &amp; Green</span></h2>
+          <p class="section-subtitle">
+            Each iconic Christmas motif encodes centuries of botanical lore and visual storytelling. Hover to feel the 3D specular sheen or click any card to inspect its origin.
+          </p>
+        </div>
+
+        <div class="ornament-grid">
+          <!-- Card 1: Holly & Berry -->
+          <article class="ornament-card tilt-card reveal-up" tabindex="0" data-symbol="holly">
+            <div class="tilt-card__glare"></div>
+            <div class="ornament-card__svg" aria-hidden="true">
+              <svg viewBox="0 0 120 120" fill="none">
+                <circle cx="60" cy="60" r="46" fill="#E6EFEA"/>
+                <path d="M60 62 C44 40, 26 44, 24 62 C36 66, 44 76, 60 62Z" fill="#1B5E45"/>
+                <path d="M60 62 C76 40, 94 44, 96 62 C84 66, 76 76, 60 62Z" fill="#0F3D2E"/>
+                <path d="M60 62 C48 78, 52 96, 60 100 C68 96, 72 78, 60 62Z" fill="#1B5E45"/>
+                <circle cx="60" cy="58" r="8" fill="#B91C2E"/>
+                <circle cx="51" cy="66" r="7" fill="#DF3A4C"/>
+                <circle cx="69" cy="66" r="7" fill="#8A1120"/>
+                <circle cx="58" cy="55" r="2.2" fill="#FFFFFF" opacity="0.85"/>
+                <circle cx="49" cy="63" r="1.8" fill="#FFFFFF" opacity="0.75"/>
+              </svg>
+            </div>
+            <div class="ornament-card__content">
+              <span class="symbol-era">Celtic &amp; Roman Lore</span>
+              <h3>Holly &amp; Crimson Berries</h3>
+              <p>Why red and green became Christmas's signature pair: winter-blooming holly berries against glossy evergreen leaves.</p>
+            </div>
+          </article>
+
+          <!-- Card 2: Glass Bauble -->
+          <article class="ornament-card tilt-card reveal-up" tabindex="0" data-symbol="bauble" style="--delay: 0.08s">
+            <div class="tilt-card__glare"></div>
+            <div class="ornament-card__svg" aria-hidden="true">
+              <svg viewBox="0 0 120 120" fill="none">
+                <circle cx="60" cy="60" r="46" fill="#FDF2F3"/>
+                <line x1="60" y1="12" x2="60" y2="28" stroke="#D4A853" stroke-width="2.5"/>
+                <rect x="52" y="27" width="16" height="8" rx="2" fill="#D4A853"/>
+                <circle cx="60" cy="66" r="30" fill="url(#baubleGrad)"/>
+                <path d="M36 58 Q60 72 84 58" stroke="#FFFFFF" stroke-width="2.4" stroke-opacity="0.7" fill="none"/>
+                <path d="M33 70 Q60 84 87 70" stroke="#D4A853" stroke-width="2" stroke-opacity="0.9" fill="none"/>
+                <ellipse cx="48" cy="52" rx="6" ry="10" transform="rotate(-25 48 52)" fill="#FFFFFF" opacity="0.45"/>
+                <defs>
+                  <radialGradient id="baubleGrad" cx="35%" cy="35%" r="70%">
+                    <stop offset="0%" stop-color="#EF5A6A"/>
+                    <stop offset="55%" stop-color="#B91C2E"/>
+                    <stop offset="100%" stop-color="#6B0D18"/>
+                  </radialGradient>
+                </defs>
+              </svg>
+            </div>
+            <div class="ornament-card__content">
+              <span class="symbol-era">Lauscha &bull; 1847</span>
+              <h3>Mouth-Blown Baubles</h3>
+              <p>Hans Greiner pioneered mercury-silvered glass spheres to replace heavy fruits on the family tree.</p>
+            </div>
+          </article>
+
+          <!-- Card 3: Poinsettia -->
+          <article class="ornament-card tilt-card reveal-up" tabindex="0" data-symbol="poinsettia" style="--delay: 0.16s">
+            <div class="tilt-card__glare"></div>
+            <div class="ornament-card__svg" aria-hidden="true">
+              <svg viewBox="0 0 120 120" fill="none">
+                <circle cx="60" cy="60" r="46" fill="#F3F6F4"/>
+                <g transform="translate(60,60)">
+                  <path d="M0 0 C-14 -16, -10 -36, 0 -42 C10 -36, 14 -16, 0 0Z" fill="#B91C2E"/>
+                  <path d="M0 0 C-14 -16, -10 -36, 0 -42 C10 -36, 14 -16, 0 0Z" fill="#DF3A4C" transform="rotate(60)"/>
+                  <path d="M0 0 C-14 -16, -10 -36, 0 -42 C10 -36, 14 -16, 0 0Z" fill="#B91C2E" transform="rotate(120)"/>
+                  <path d="M0 0 C-14 -16, -10 -36, 0 -42 C10 -36, 14 -16, 0 0Z" fill="#8A1120" transform="rotate(180)"/>
+                  <path d="M0 0 C-14 -16, -10 -36, 0 -42 C10 -36, 14 -16, 0 0Z" fill="#B91C2E" transform="rotate(240)"/>
+                  <path d="M0 0 C-14 -16, -10 -36, 0 -42 C10 -36, 14 -16, 0 0Z" fill="#DF3A4C" transform="rotate(300)"/>
+                  <circle cx="0" cy="0" r="6" fill="#D4A853"/>
+                  <circle cx="-3" cy="-2" r="2" fill="#FFF7D6"/>
+                  <circle cx="3" cy="2" r="2" fill="#FFF7D6"/>
+                </g>
+              </svg>
+            </div>
+            <div class="ornament-card__content">
+              <span class="symbol-era">Mexico &bull; Flor de Nochebuena</span>
+              <h3>The Poinsettia Star</h3>
+              <p>Named <em>Cuētlatl</em> by the Aztecs and introduced to the world in 1828, its scarlet bracts form a living star.</p>
+            </div>
+          </article>
+
+          <!-- Card 4: Candy Cane -->
+          <article class="ornament-card tilt-card reveal-up" tabindex="0" data-symbol="candycane" style="--delay: 0.24s">
+            <div class="tilt-card__glare"></div>
+            <div class="ornament-card__svg" aria-hidden="true">
+              <svg viewBox="0 0 120 120" fill="none">
+                <circle cx="60" cy="60" r="46" fill="#FDF2F3"/>
+                <path d="M46 46 C46 28, 74 28, 74 46 L74 92" stroke="#FFFFFF" stroke-width="14" stroke-linecap="round"/>
+                <path d="M46 46 C46 28, 74 28, 74 46 L74 92" stroke="#B91C2E" stroke-width="14" stroke-linecap="round" stroke-dasharray="9 9"/>
+                <path d="M46 46 C46 28, 74 28, 74 46 L74 92" stroke="#8A1120" stroke-width="1.5" stroke-opacity="0.2" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div class="ornament-card__content">
+              <span class="symbol-era">Cologne &bull; 1670</span>
+              <h3>Peppermint Shepherd's Hook</h3>
+              <p>Originated as straight white sugar sticks in Germany; red peppermint stripes arrived around 1900.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- CHAPTER 3: DESIGN SYSTEM SHOWCASE -->
+    <section class="section design-section" id="design-system">
+      <div class="container">
+        <div class="section-header reveal-up">
+          <span class="section-kicker">Visual Architecture &bull; Click Swatches to Copy</span>
+          <h2 class="section-title">Design Language &amp; <span class="text-gradient-pine">Chromatic Craft</span></h2>
+          <p class="section-subtitle">
+            Built around crisp <strong>Winter Snow White</strong> breathing space, anchored by <strong>Evergreen Pine</strong> structure and animated with <strong>Holly Crimson</strong> and <strong>Champagne Gold</strong> highlights.
+          </p>
+        </div>
+
+        <div class="design-showcase-grid">
+          <!-- Interactive Color Palette Cards -->
+          <div class="palette-panel reveal-up">
+            <h3 class="panel-heading">Chromatic Tokens</h3>
+            <div class="swatch-grid">
+              <button class="swatch-card" type="button" data-copy="#FCFBF8">
+                <span class="swatch-color" style="background:#FCFBF8; border: 1px solid rgba(15,61,46,0.14);"></span>
+                <span class="swatch-info">
+                  <strong>Snow Vellum</strong>
+                  <code>#FCFBF8</code>
+                </span>
+              </button>
+              <button class="swatch-card" type="button" data-copy="#B91C2E">
+                <span class="swatch-color" style="background:#B91C2E;"></span>
+                <span class="swatch-info">
+                  <strong>Holly Crimson</strong>
+                  <code>#B91C2E</code>
+                </span>
+              </button>
+              <button class="swatch-card" type="button" data-copy="#0F3D2E">
+                <span class="swatch-color" style="background:#0F3D2E;"></span>
+                <span class="swatch-info">
+                  <strong>Nordic Pine</strong>
+                  <code>#0F3D2E</code>
+                </span>
+              </button>
+              <button class="swatch-card" type="button" data-copy="#1B5E45">
+                <span class="swatch-color" style="background:#1B5E45;"></span>
+                <span class="swatch-info">
+                  <strong>Evergreen Leaf</strong>
+                  <code>#1B5E45</code>
+                </span>
+              </button>
+              <button class="swatch-card" type="button" data-copy="#D4A853">
+                <span class="swatch-color" style="background:#D4A853;"></span>
+                <span class="swatch-info">
+                  <strong>Champagne Gold</strong>
+                  <code>#D4A853</code>
+                </span>
+              </button>
+              <button class="swatch-card" type="button" data-copy="#8FAFC4">
+                <span class="swatch-color" style="background:#8FAFC4;"></span>
+                <span class="swatch-info">
+                  <strong>Solstice Frost</strong>
+                  <code>#8FAFC4</code>
+                </span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Interactive Atmosphere / Animation Lab -->
+          <div class="lab-panel reveal-up" style="--delay: 0.12s">
+            <h3 class="panel-heading">Live Atmosphere &amp; Motion Controls</h3>
+            <p class="lab-desc">Preview how the site adapts its lighting, snow physics, and particle effects in real time.</p>
+
+            <div class="control-group">
+              <span class="control-label">Theme Palette</span>
+              <div class="segmented-control" role="group" aria-label="Theme Selector">
+                <button class="seg-btn is-active" type="button" data-set-theme="classic">Crimson &amp; Snow</button>
+                <button class="seg-btn" type="button" data-set-theme="pine-night">Pine Midnight</button>
+                <button class="seg-btn" type="button" data-set-theme="frosted-gold">Frosted Gold</button>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <span class="control-label">Snowfall Density</span>
+              <div class="segmented-control" role="group" aria-label="Snowfall Density">
+                <button class="seg-btn is-active" type="button" data-snow="gentle">Gentle Flurry</button>
+                <button class="seg-btn" type="button" data-snow="blizzard">Winter Storm</button>
+                <button class="seg-btn" type="button" data-snow="off">Still Air</button>
+              </div>
+            </div>
+
+            <div class="control-group control-group--inline">
+              <label class="toggle-switch">
+                <input type="checkbox" id="sparkleToggle" checked />
+                <span class="toggle-track"></span>
+                <span class="toggle-text">Cursor Starlight Trail</span>
+              </label>
+
+              <label class="toggle-switch">
+                <input type="checkbox" id="lightsToggle" checked />
+                <span class="toggle-track"></span>
+                <span class="toggle-text">Garland Fairy Lights</span>
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CHAPTER 4: INTERACTIVE WISH SKY CANVAS -->
+    <section class="section wish-section" id="wish-sky">
+      <div class="container">
+        <div class="wish-box reveal-up">
+          <canvas id="wishCanvas" class="wish-canvas" aria-hidden="true"></canvas>
+          <div class="wish-overlay">
+            <span class="section-kicker section-kicker--light">Interactive Finale &bull; Solstice Lanterns</span>
+            <h2>Release a Winter Wish Star</h2>
+            <p>
+              Inspired by centuries of midwinter candle vigils, send a glowing crimson-and-gold star ascending into the snowy night sky.
+            </p>
+            <form class="wish-form" id="wishForm">
+              <input type="text" id="wishInput" class="wish-input" maxlength="60" placeholder="Write a holiday wish or click Release..." aria-label="Holiday wish message" />
+              <button type="submit" class="btn btn--crimson">
+                <span>Release Star</span>
+                <span aria-hidden="true">&#10022;</span>
+              </button>
+            </form>
+            <div class="wish-counter">
+              <span id="wishCount">12</span> wishes shining tonight
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <strong>Noël &amp; Pine</strong>
+        <span>Crafted in Snow White, Holly Crimson &amp; Evergreen &bull; Christmas Design Showcase</span>
+      </div>
+      <div class="footer-links">
+        <a href="#hero">Top</a>
+        <a href="#history">History</a>
+        <a href="#symbols">Traditions</a>
+        <a href="#design-system">Design Tokens</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Detail Modal for History & Symbols -->
+  <div class="modal-backdrop" id="detailModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <button class="modal-close" id="modalClose" type="button" aria-label="Close modal">&times;</button>
+      <span class="modal-tag" id="modalTag">Historical Note</span>
+      <h3 class="modal-title" id="modalTitle">Title</h3>
+      <p class="modal-body" id="modalBody"></p>
+      <div class="modal-fact" id="modalFact"></div>
+    </div>
+  </div>
+
+  <!-- Copy Toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite">Copied</div>
+
+  <script src="script.js"></script>
+</body>
+</html>
